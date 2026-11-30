@@ -236,11 +236,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1795858283,
-        "narHash": "sha256-zwSKzYED0RrHvIm/8VrypdJ8c9rvnNY6s6fky3Sxtts=",
+        "lastModified": 1796021042,
+        "narHash": "sha256-TmpLa2gRE0sIGpk6DBISpvuToepe+Js8oyqo784gVx0=",
         "owner": "Xerxes-2",
         "repo": "lazycreep",
-        "rev": "e16c0b564d5ff302d16b182815bf1d80f3b2ac78",
+        "rev": "24a97d159be5a70db9ca8d164155ed9043a4acc4",
         "type": "github"
       },
       "original": {
