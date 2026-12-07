@@ -236,11 +236,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796630448,
-        "narHash": "sha256-RX/sgbzVhfiHxJvbFGJTYQptUqKw8l1KkBbSnDfcTyU=",
+        "lastModified": 1796631186,
+        "narHash": "sha256-TOBaEsCdzMrSDvhRS08gq+aeD2SAqiPUltmu27TlBHk=",
         "owner": "Xerxes-2",
         "repo": "lazycreep",
-        "rev": "a8c497c69ea8de578d9fe2c6e0c488c486d85cd7",
+        "rev": "61f8932e669c3c3fdeceb330d8ef875618769769",
         "type": "github"
       },
       "original": {
@@ -471,11 +471,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796303628,
-        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
+        "lastModified": 1796436265,
+        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
         "type": "github"
       },
       "original": {
