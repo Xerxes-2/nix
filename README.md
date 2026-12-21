@@ -571,10 +571,12 @@ sudo systemctl restart overtick-blackbox
 |---|---|---|
 | WAL + Parquet | `/var/cache/overtick-blackbox` | 7 天 / 2GiB 滚动调试档案：放 `@cache`，不快照不备份 |
 | token | sops `screeps-token` → `/run/secrets/screeps-token` | LoadCredential；DynamicUser 只从 credential 目录读取 |
+| 只读 HTTP | `127.0.0.1:9140`（`/health` `/index` `/slice` `/terrain/{room}`） | 没鉴权，只绑回环；本机 `curl` 或 SSH 隧道 |
 
 ```bash
 sudo journalctl -u overtick-blackbox -f    # 期望出现 connected to … (room:shardSeason/W0N0)
 sudo ls /var/cache/overtick-blackbox       # WAL 与 flush 出来的 parquet
+curl http://127.0.0.1:9140/health          # {"ok":true,"ticks":…,"segments":…}
 ```
 
 **更新**：`nix flake update overtick` 再 switch。查询/回放用同一个仓库的二进制

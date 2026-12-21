@@ -20,6 +20,9 @@
     # 不进 snapper 每小时快照（否则旧 parquet 被快照钉住、bees 白扫），
     # 也不进 restic（restic.nix 的 paths 没列它）。
     dataDir = "/var/cache/overtick-blackbox";
+    # 只读查询端点（/health /index /slice /terrain），给本机排查和 SSH 隧道用。
+    # 没有鉴权，所以只绑回环，别开防火墙也别挂 cloudflared 公开出去。
+    httpListen = "127.0.0.1:9140";
   };
 
   # 上游模块把 StateDirectory 写死成 overtick-blackbox（=> /var/lib），我们没有状态要放
