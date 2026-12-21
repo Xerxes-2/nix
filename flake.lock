@@ -419,11 +419,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797871849,
-        "narHash": "sha256-/Fu6GTn281K/9+JtinJP+nPk5JVq1N15RSJsWlTr4eY=",
+        "lastModified": 1797873431,
+        "narHash": "sha256-5+h4oVSw1HQ+Iu8e+ueeO4XHOEa8QD0jypZ6bOu2yx0=",
         "owner": "Xerxes-2",
         "repo": "overtick",
-        "rev": "ac3c6f1105b514fb1497cfa4e7d57eaaa6d20f5e",
+        "rev": "8c29333708fd42e33da08a8b162976cfefe9da43",
         "type": "github"
       },
       "original": {
@@ -535,11 +535,11 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1797871020,
-        "narHash": "sha256-p8zcx4KJ3Se3osRelfzJdDKRTD/EzXzV88grKjntLow=",
+        "lastModified": 1797872526,
+        "narHash": "sha256-35BZqVOr3bHWfdihv2wSmgL7zy1uxDY1rq6PRNHHA9s=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "bbba0e2e6f1121c8c2d5c890c43a8839edbe942f",
+        "rev": "511526af9449f0e995882f79cd11b3b41d937baa",
         "type": "github"
       },
       "original": {
