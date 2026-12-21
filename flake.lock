@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797819779,
-        "narHash": "sha256-6W89LbsBJnsBFm/J152OdGjakwOeQbxERBxgUgJlmBA=",
+        "lastModified": 1797821395,
+        "narHash": "sha256-5scFsLvqSX51OIQHKM2G2+bQotYnWzoo3bE8Weug7g4=",
         "owner": "Xerxes-2",
         "repo": "battlesnake",
-        "rev": "d7ccfd8118b73c8a70a964258b0540776a290f29",
+        "rev": "2dc0cfca704d3c362f6272e018e43d7f05562b03",
         "type": "github"
       },
       "original": {
