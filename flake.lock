@@ -411,6 +411,27 @@
         "type": "github"
       }
     },
+    "overtick": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1797870585,
+        "narHash": "sha256-etuUlsCIKX5Sqcpn/MCAjaZCq8ctu7vnVIPakMAYyKU=",
+        "owner": "Xerxes-2",
+        "repo": "overtick",
+        "rev": "731f59043270ef98062bd0b1213a7270fe34b5a5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Xerxes-2",
+        "repo": "overtick",
+        "type": "github"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": [
@@ -440,12 +461,34 @@
         "nixos-apple-silicon": "nixos-apple-silicon",
         "nixos-muvm-steam": "nixos-muvm-steam",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "overtick": "overtick",
         "rex": "rex",
         "sillytavern-claude-oauth": "sillytavern-claude-oauth",
         "sops-nix": "sops-nix",
         "umbriel": "umbriel",
         "xsz": "xsz",
         "zen-browser": "zen-browser"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "overtick",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797842411,
+        "narHash": "sha256-8nGcDiriZBI7ROvf+UuLGXMeDtNvRxAADfAHt90TKMo=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "eb3ba250edb172dd250eb0665c8e46b39f6a7e8d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "sillytavern-claude-oauth": {

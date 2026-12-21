@@ -33,7 +33,7 @@ Home Manager，共用 `modules/home/cli.nix` 那套 CLI 工具。
 ├── hosts/oci/
 │   ├── configuration.nix   # NixOS 入口，imports 下面的模块
 │   ├── boot.nix filesystems.nix network.nix users.nix packages.nix
-│   ├── services/           # wakapi / sillytavern / vaultwarden / ntfy / restic / cloudflared / chive / lazycreep / battlesnake / oracle-cloud-agent / misc
+│   ├── services/           # wakapi / sillytavern / vaultwarden / ntfy / restic / cloudflared / chive / lazycreep / battlesnake / overtick-blackbox / oracle-cloud-agent / misc
 │   ├── home.nix            # ubuntu 用户的 Home Manager（含 dufs、Rex）
 │   ├── sillytavern.yaml    # SillyTavern 配置（无机密，进 git）
 │   └── chive.toml          # chive 虚拟仓配置（无机密，进 git）
@@ -547,6 +547,39 @@ sudo journalctl -u battlesnake -f             # 每回合一行 move ... (x ms)�
 
 **天梯 A/B**：程序自带按 game id 首位奇偶分组的对照（`start` 日志里 `arm=legacy/new`），
 用来在同一批对手上比较新旧配置（现在比的是新旧 Standard 权重）；`SNAKE_AB=0` 关闭。
+
+## 黑匣子（overtick-blackbox）
+
+`hosts/oci/services/overtick-blackbox.nix`，代码在自己的仓库
+[overtick](https://github.com/Xerxes-2/overtick)（flake input，提供包和
+`services.overtick-blackbox` 模块）。24/7 连 Screeps 季节服（`https://screeps.com/season`
+的 `shardSeason`），把 bot 通过 sink 房间 RoomVisual 发出的 wire 帧收下来，存成
+WAL + ZSTD Parquet。
+
+**sink 房间** `W0N0` 必须与 bot 的 `declarations.blackbox.room` 一致；bot 不开 blackbox
+或不往这个房间写帧，采集器连上了也只会空跑。
+
+**token** 在 sops 的 `screeps-token`（季节服 API token），首次部署时还是占位值：
+
+```bash
+read -rs TOKEN        # 粘贴 token 后回车（不进 shell 历史）
+nix shell nixpkgs#sops -c sops set /etc/nixos/secrets/oci.yaml '["screeps-token"]' "\"$TOKEN\""
+sudo systemctl restart overtick-blackbox
+```
+
+| 东西 | 位置 | 为何 |
+|---|---|---|
+| WAL + Parquet | `/var/cache/overtick-blackbox` | 7 天 / 2GiB 滚动调试档案：放 `@cache`，不快照不备份 |
+| token | sops `screeps-token` → `/run/secrets/screeps-token` | LoadCredential；DynamicUser 只从 credential 目录读取 |
+
+```bash
+sudo journalctl -u overtick-blackbox -f    # 期望出现 connected to … (room:shardSeason/W0N0)
+sudo ls /var/cache/overtick-blackbox       # WAL 与 flush 出来的 parquet
+```
+
+**更新**：`nix flake update overtick` 再 switch。查询/回放用同一个仓库的二进制
+（`overtick-blackbox query --data-dir /var/cache/overtick-blackbox …`，要 sudo 才能读
+DynamicUser 的目录）。
 
 ## Rex
 

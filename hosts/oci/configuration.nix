@@ -19,6 +19,7 @@
     ./services/chive.nix
     ./services/lazycreep.nix
     ./services/battlesnake.nix
+    ./services/overtick-blackbox.nix
     ./services/oracle-cloud-agent.nix
     ./services/misc.nix
   ];

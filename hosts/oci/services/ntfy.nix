@@ -25,6 +25,8 @@ let
     "chive-paper"
     # Restart=always 兜住偶发崩溃；进 failed 说明连续起不来，天梯上每局都在判负
     "battlesnake"
+    # 黑匣子采集器自己会重连，进 failed 说明配置/凭据/启动就坏了
+    "overtick-blackbox"
     "btrfs-scrub--" # 单元名由挂载点 "/" 转义而来（escapeSystemdPath）
     "snapper-timeline"
     "snapper-cleanup"
