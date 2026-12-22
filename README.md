@@ -8,11 +8,6 @@
 | `asahi` | 14" MacBook Pro (M2 Pro) 上的 Asahi Linux | NixOS + Home Manager |
 | `XueMacBook-Pro` | **同一台 MacBook 的 macOS 侧** | nix-darwin + Home Manager |
 
-另有一台**不在本仓库**里的机器：`a1`（Oracle Cloud 第二台 aarch64，168.138.9.138），
-自己一份独立 flake 在机器内 `/etc/nixos`（也是 colocated jj 仓库）。
-**Ignition 演示网关 2026-09 已从 `oci` 迁到那里**，文档在那台的 `/etc/nixos/README.md`；
-本仓库只剩 `hosts/oci/network.nix` 里 tailscale 那段历史约束。
-
 `asahi` 和 `XueMacBook-Pro` 是同一台物理机器的两个系统——Asahi Linux 必须与 macOS 双启动，
 所以 macOS 那边也用 nix-darwin（Determinate Nix）管起来：系统级 GUI 应用、字体、
 homebrew（tap/formula/cask 全部声明式）、macOS defaults，外加作为模块运行的

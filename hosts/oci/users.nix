@@ -57,8 +57,6 @@
       # 黑匣子采集器的 Screeps API token（季节服）。作为 LoadCredential 的源文件，
       # 只给 root 读，服务进程通过 systemd credential 目录拿它。
       "screeps-token" = { };
-      # ignition-env 已随演示网关迁往 a1（2026-09）。secrets/oci.yaml 里那条密文
-      # 暂时还在（清它要 admin age key），不声明就不会被解密挂载。
     };
   };
 
