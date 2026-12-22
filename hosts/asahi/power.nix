@@ -79,9 +79,9 @@
   #                        # "Monitored memory pressure cgroups"
   #   then:  replace this only if the NixOS module can target app.slice without
   #          also arming the root-owned user.slice and session.slice
-  #   last:  2026-11, running systemd 262 / nixpkgs d5cc683: oomctl confirms
-  #          only app.slice at 50% after reboot. enableUserSlices still arms
-  #          both user.slice and every user-manager slice; keep the drop-in.
+  #   last:  2026-12, nixpkgs 23bf328 / systemd 262.2：nixos oomd.nix 只能整条
+  #          user.slice + 所有 user-manager slice，没有单指 app.slice 的选项，
+  #          drop-in 保留。oomctl 需在实机上看，本轮未核（待验证）。
   systemd.user.units."app.slice" = {
     overrideStrategy = "asDropin";
     text = ''
@@ -115,7 +115,9 @@
   #   check: cat /sys/class/power_supply/macsmc-battery/charge_control_end_threshold
   #          # 80 = in effect, 100 = no limit, ENOENT = driver dropped it
   #   then:  fall back to charge_behaviour, or drop the rule if it is a no-op
-  #   last:  2026-11, running 7.3.3: end threshold reads 80; keep the rule.
+  #   last:  2026-12, asahi 内核 7.3.9-1 源码：macsmc-power.c 处理
+  #          CHARGE_CONTROL_END_THRESHOLD，has_chwa 分支按 CHWA_FIXED_END_THRESHOLD
+  #          (80) 读写，规则保留。sysfs 实际读数未在实机核（待验证）。
   services.udev.extraRules = ''
     SUBSYSTEM=="power_supply", KERNEL=="macsmc-battery", ATTR{charge_control_end_threshold}="80"
   '';
@@ -167,9 +169,10 @@
   #          cat /sys/devices/system/cpu/cpufreq/policy4/scaling_cur_freq
   #          # 3264000 = schedutil still capped, 3504000 = the fix landed
   #   then:  delete the cpu-boost unit below, the tmpfiles flag is enough
-  #   last:  2026-11, running 7.3.3: CPU4 loaded under schedutil, four samples
-  #          all read 3264000 with boost=1. Keep cpu-boost; CPU7 and the
-  #          performance-governor comparison were not re-tested this time.
+  #   last:  2026-12, asahi 内核 7.3.9-1 源码：get_capacity_ref_freq() 走
+  #          arch_scale_freq_ref(policy->cpu)，schedutil 仍在
+  #          3264 MHz 处封顶（fix 未合入），cpu-boost 保留。实机采样未做
+  #          （待验证）。
   systemd.tmpfiles.rules = [
     "w /sys/devices/system/cpu/cpufreq/boost - - - - 1"
   ];

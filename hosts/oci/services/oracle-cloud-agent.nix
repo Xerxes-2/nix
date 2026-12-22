@@ -28,10 +28,10 @@ let
   #          看 latest/stable 的 revision 与 version
   #   then:  换下面的 revision / version / hash，rebuild 后确认日志里有
   #          "Sent metrics status: 200"
-  #   last:  2026-10，latest/stable 仍是 1.63.0-9（snap revision 134，
-  #          2026-09-22 发布），无需换 pin。该版本已在运行，
-  #          plugins/gomon/monitoring.log 每分钟一条 "Sent metrics status: 200"，
-  #          2026-10-24 远程复核最近三条均为 200，上报正常
+  #   last:  2026-12，latest/stable 是 1.66.0-5（snap revision 142），本文件钉的
+  #          是 1.63.0-9（revision 134）；要升级就按上面的 then 换 pin。当前
+  #          运行版本的 /var/log/oracle-cloud-agent/plugins/gomon/monitoring.log
+  #          最近三条均为 "Sent metrics status: 200"，上报正常
   version = "1.63.0-9";
   revision = "134";
 

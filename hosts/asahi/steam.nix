@@ -7,7 +7,8 @@ let
   # TODO revisit: when nixos-muvm-steam or steam-run changes its D-Bus setup
   #   check: launch Steam without this config and dbus-run-session
   #   then:  remove the private bus if runtime-launcher-service starts normally
-  #   last:  2026-11, explicit session bus fixes startup; user confirms Isaac works.
+  #   last:  2026-12, nixos-muvm-steam 锁定 70ac57a（= 上游 head），D-Bus 仍是
+  #          让用户自己套 dbus-run-session，私总线保留。实机启动未核（待验证）。
   sessionBus = pkgs.writeText "steam-native-session-bus.conf" ''
     <busconfig>
       <type>session</type>

@@ -13,7 +13,7 @@ let
   # TODO revisit: on every steel bump
   #   check: steel#722 is closed / Hydra steel.aarch64-linux builds green
   #   then:  drop this override and use pkgs.steel directly
-  #   last:  2026-10, steel 0.8.3, #722 open
+  #   last:  2026-12, steel 0.8.3, #722 open
   steel =
     if pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isAarch64 then
       pkgs.steel.overrideAttrs (old: {

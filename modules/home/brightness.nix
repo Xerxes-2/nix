@@ -69,11 +69,10 @@ in
   #          wlr-gamma-control *exclusively* for its dim/colour-temperature
   #          feature, which would fight Noctalia night light, including Umbriel's
   #          software Gamma fallback. Set `gamma = false` when bumping.
-  #   last:  2026-10, nixpkgs 02c087f still has 4.11.1. After reboot into
-  #          7.2.12 the service is active, ALS samples vary (73/73/72 lux), and
-  #          the calibration blob is 193 bytes. Upstream 5.0.4 still needs the
-  #          schema review, idle reconciliation and gamma=false; no 5.x keys
-  #          belong in the current 4.x config.
+  #   last:  2026-12, nixpkgs 23bf328 里是 4.11.1，上游 latest 发布为 5.0.4。
+  #          5.0.4 需要 schema 复查、与 Noctalia 的 idle 调和并设 gamma=false，
+  #          当前的 4.x 配置里不能混入任何 5.x 键。服务/ALS 的实机核验本
+  #          轮未重做（待验证）。
   xdg.configFile."wluma/config.toml".source = wlumaConfig;
 
   systemd.user.services.wluma = {

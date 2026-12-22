@@ -29,10 +29,9 @@ let
   #          mozilla-firefox/firefox - it walks /dev itself, so a `media` match
   #          in that file is the signal
   #   then:  drop the MOZ_DISABLE_RDD_SANDBOX wrapper below
-  #   last:  2026-10, Firefox 158 release/main still only match "video", not
-  #          /dev/media. On kernel 7.2.12, Zen 1.23.4b actually decodes H.264
-  #          through /dev/video0 + /dev/media0 with the wrapper; sandboxed
-  #          Firefox plays the same sample in software. Keep the workaround.
+  #   last:  2026-12, Firefox 162.0.1（上游 main）的 AddV4l2Dependencies 仍只匹
+  #          配 /dev/video*，没有 media 匹配，wrapper 保留。设备上的 H.264 硬解
+  #          未重测（待验证）。
   #
   # The flake's own `env` option would do this, but it lives in its home-manager
   # module and hangs the var off the *unwrapped* derivation (gappsWrapperArgs
@@ -79,8 +78,9 @@ let
   #    the addon manager (GeckoMediaPluginServiceParent::LoadFromEnvironment),
   #    and wants a directory laid out as `gmp-<id>/<version>`. The version is
   #    just a label; upstream uses the literal string "system-installed" and the
-  #    prefs below have to agree with it. The nixpkgs package only installs the
-  #    Chromium layout (share/google/chrome/...), so assemble that directory.
+  #    prefs below have to agree with it. nixpkgs 的 widevine-cdm 直接装好该
+  #    布局（`gmp-widevinecdm/system-installed`），旁边还有一份 share/google/chrome
+  #    下的 Chromium 布局。
   #
   # 2. The prefs. `media.gmp-widevinecdm.visible` is false on platforms Mozilla
   #    has no CDM for, and EME rejects the key system before anything ever looks
@@ -90,22 +90,11 @@ let
   #
   # TODO revisit: on nixpkgs bumps
   #   check: whether wrapFirefox learned about Widevine (`grep -i widevine` in
-  #          pkgs/applications/networking/browsers/firefox/wrapper.nix), and
-  #          whether widevine-cdm still installs only the Chromium layout
-  #   then:  drop the prefs/GMP dir in favour of whatever option it exposes
-  #   last:  2026-10, CDM 120.0.6098.0-7a3928f / wrapper.nix unchanged.
-  #          Firefox 158 creates MediaKeys and maps libwidevinecdm.so. Zen
-  #          1.23.4b rejects EME: its real unwrapped defaults/pref lacks this
-  #          file, despite the symlinkJoin copy below. The same prefs in an
-  #          isolated profile make Zen load the CDM and create MediaKeys;
-  #          fix the package's pref injection. Licensed playback not tested.
-  widevineGmp = pkgs.runCommand "widevine-gmp" { } ''
-    cdm=${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm
-    install -Dm444 "$cdm/manifest.json" $out/gmp-widevinecdm/system-installed/manifest.json
-    install -Dm555 "$cdm/_platform_specific/linux_arm64/libwidevinecdm.so" \
-      $out/gmp-widevinecdm/system-installed/libwidevinecdm.so
-  '';
-
+  #          pkgs/applications/networking/browsers/firefox/wrapper.nix)
+  #   then:  drop widevinePrefs in favour of whatever option it exposes
+  #   last:  2026-12, CDM 4.10.3112.0（对应 Chrome 156）自带 gmp 布局，无需本地
+  #          拼装；wrapper.nix 里仍无 widevine 选项，prefs 保留。Firefox 162 /
+  #          Zen 1.27.1b 的 EME 实际行为本轮未核（待验证）。
   widevinePrefs = pkgs.writeText "gmpwidevine.js" ''
     pref("media.gmp-widevinecdm.version", "system-installed");
     pref("media.gmp-widevinecdm.visible", true);
@@ -159,9 +148,9 @@ in
     #   check: server.cpp sets fallback_gamma_size, and output.cpp forwards SDR
     #          ramps into gamma_lut_color_transform; test a no-LUT output at 2000K
     #   then:  remove this patch once both paths are connected upstream
-    #   last:  2026-11, 1bbbf155 bundles the shader but neither connection.
-    #          Patched headless GLES2: wlsunset at 2000K enables color_conversion;
-    #          client exit restores no_candidate. Physical panel still needs a visual check.
+    #   last:  2026-12, a40e6def：server.cpp 不设 fallback_gamma_size，场景的
+    #          gamma_control_manager 监听也没接，上游仍缺这两处连接，补丁保留
+    #          （补丁能 apply，带 offset）。编译与面板观感未验（待验证）。
     package = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ./umbriel/software-gamma-wiring.patch ];
     });
@@ -255,11 +244,10 @@ in
   # service and the conf.d workaround for its missing [ip] section left with
   # DMS. Nothing else on this host used it.
 
-  # Where Gecko finds the CDM assembled in the let block above. Set globally
-  # rather than per-wrapper because both browsers need it and, unlike
-  # MOZ_DISABLE_RDD_SANDBOX, it takes nothing away from anything else that
-  # happens to inherit it.
-  environment.sessionVariables.MOZ_GMP_PATH = "${widevineGmp}/gmp-widevinecdm/system-installed";
+  # Where Gecko finds the CDM. Set globally rather than per-wrapper because
+  # both browsers need it and, unlike MOZ_DISABLE_RDD_SANDBOX, it takes nothing
+  # away from anything else that happens to inherit it.
+  environment.sessionVariables.MOZ_GMP_PATH = "${pkgs.widevine-cdm}/gmp-widevinecdm/system-installed";
 
   # Audio stack.
   security.rtkit.enable = true;
