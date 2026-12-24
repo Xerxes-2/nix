@@ -584,8 +584,10 @@ DynamicUser 的目录）。
 ## Rex
 
 oci 上的 Rex 是 ubuntu 的 personal server：Home Manager 模块 `services.rex`（`hosts/oci/home.nix`），
-跑在 user service `rex` 里，靠 ubuntu 的 linger 开机拉起、退出登录不停。远程走公网 ssh，
-不开它自带的 Tailscale，也不用 NixOS 模块的 login server（取舍见 `home.nix` 注释）。
+跑在 user service `rex` 里，靠 ubuntu 的 linger 开机拉起、退出登录不停。远程除了公网 ssh，
+还开了内置 Tailscale（节点名 `oci-rex`，见 `home.nix` 注释），不用 NixOS 模块的 login server。
+首次启动要在 `journalctl --user -u rex` 里点登录链接完成 enroll（tailnet 需开 MagicDNS + HTTPS），
+之后客户端连 `rex --server oci-rex.<tailnet>.ts.net ls`。
 
 ```bash
 rex server status                 # 服务跑着没

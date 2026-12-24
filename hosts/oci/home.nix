@@ -25,11 +25,19 @@
     };
 
     # Rex personal server，以 ubuntu 身份跑在 user service 里（会顺带打开 programs.rex）。
-    # 没用 NixOS 模块：只有自己一个账户、远程走公网 ssh，
-    # 不需要 login server 的身份映射和 Tailscale Serve，也就不用多跑一个 root 进程。
+    # 没用 NixOS 模块：只有自己一个账户、不想多跑一个 root 进程。
     # 共享服务器模式的会话跑在 rex 账户下，拿不到 ubuntu 的文件和权限，也不合适。
     # 退出登录后服务还在，靠的是 users.nix 里的 linger = true。
     services.rex.enable = true;
+
+    # 内置 Tailscale（tsnet 节点跑在 rex 进程里，不需要主机 tailscaled/root/防火墙放行）。
+    # 首次启动看 journal 里的登录链接完成 enroll，之后身份存在 Rex state 目录，
+    # 所以不用 authKeyFile（也不用往 sops 里塞一次性 key）。
+    # hostname 决定节点名和 MagicDNS 名（oci-rex.<tailnet>.ts.net），改了等于新节点要重新 enroll。
+    services.rex.tailscale = {
+      enable = true;
+      hostname = "oci-rex";
+    };
 
     # rex 的 ssh guard（从 rex 终端 ssh 出去时，别把 TERM=xterm-rex 带到不认识它的机器上）
     # 只能写进 HM 管理的 ~/.ssh/config。本机原来没有这个文件，所以接管不会冲掉什么。
