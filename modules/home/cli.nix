@@ -78,7 +78,7 @@ in
     nix-diff # 两个 drv 到底差在哪（rebuild 结果不符预期时）
     nixfmt
     nix-index
-    nodejs-slim
+    nodejs
     nurl # 加新包时自动出 fetcher + hash，省掉手抄 sha256
     nvd # rebuild 前后的包版本 diff
     osv-scanner
