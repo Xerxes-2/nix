@@ -67,6 +67,11 @@
       cleanup = "uninstall";
     };
 
+    # brew bundle 默认跳过标了 auto_updates 的 cask（指望应用自更新），但自更新
+    # 不一定真装上：tailscale-app 曾因此停在 1.98.8，而 brew 已到 1.106.7。
+    # 代价是 Teams / Zoom 这类会自更新的应用，switch 时也可能被 brew 重装。
+    greedyCasks = true;
+
     # ── Taps ──
     taps = [
       {

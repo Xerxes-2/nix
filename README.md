@@ -175,6 +175,9 @@ macOS 侧（nix-darwin，主机名 XueMacBook-Pro 能对上 attribute，`#…` �
 sudo darwin-rebuild switch --flake ~/.config/nix
 ```
 
+switch 会顺带升级全部 homebrew 包，包括标了 `auto_updates` 的 cask（`greedyCasks`），
+所以 Tailscale 等应用可能在 switch 途中被重装、短暂断线。
+
 > 在 NixOS 上用 `sudo` 时 `~` 会展开成 `/root`，写绝对路径 `/etc/nixos`；
 > macOS 的 sudo 保留用户的 `$HOME`，`~/.config/nix` 没问题。
 
