@@ -30,6 +30,33 @@ let
       })
     else
       pkgs.steel;
+
+  # unar 在 Linux 上依赖 gnustep-base 1.29.0，clang 21 让它构建炸掉：
+  # configure 里 -fconstant-string-class 的测试用 `FooConstantString *` 接
+  # `NSString *` 字面量，clang 把 -Wincompatible-pointer-types 默认当成了
+  # 错误；过了这关，NSBackgroundActivityScheduler.h 又把 `__block` 放
+  # 实例变量上，clang 21 直接拒绝。上游 nixpkgs 已用这两条 gnustep 上游
+  # 补丁修好（PR #607236，2026-12-25），但 nixos-unstable 频道还没跟进，
+  # 先本地带上。darwin 的 unar 不用 gnustep-base，不受影响。
+  # TODO revisit: nixos-unstable 过了 2026-12-25 的 gnustep-base 修复后
+  #   check: 删掉这个 override 后 `nixos-rebuild build` 里 unar 仍能出缓存/构建成功
+  #   then:  删掉 gnustep-base / unar 这两个绑定，packages 里换回 pkgs.unar
+  #   last:  2026-12, nixpkgs cdaea04（clang 21.1.8），PR #607236 未进 nixos-unstable
+  gnustep-base = pkgs.gnustep-base.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [
+      # https://github.com/gnustep/libs-base/issues/589
+      (pkgs.fetchpatch {
+        url = "https://github.com/gnustep/libs-base/commit/bace6f54fd5fb882cb3adc79c87cc82d5c6d9c70.patch";
+        hash = "sha256-+dYOpMulyB2A4O2yILrE0EhrerEmhmN1jY4xwgdxcYo=";
+      })
+      # https://github.com/gnustep/libs-base/issues/809
+      (pkgs.fetchpatch {
+        url = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
+        hash = "sha256-f3v4JxHnUnIoyfecXx4B051OKyWXLLpHrUZbP9N4WYI=";
+      })
+    ];
+  });
+  unar = pkgs.unar.override { inherit gnustep-base; };
 in
 {
   # nh：nixos-rebuild / darwin-rebuild 的前端，自带 nvd 式的版本 diff 和构建树。
@@ -100,7 +127,7 @@ in
     tokei
     tombi
     tree
-    unar
+    unar # let 里的版本：Linux 上带 gnustep-base 补丁
     unzip
     uv
     viddy
