@@ -38,6 +38,24 @@ let
       runHook postInstall
     '';
   };
+
+  # 上游 readFirstLine() 借道 Node 的 readline，而 Node ≥24 的 readline 把 U+2028/U+2029
+  # 也当行分隔符。聊天文件第一行的 chat_metadata 里只要有一个 U+2028（本例是 variables
+  # 里那段提示词带的，JSON.stringify 不转义它），首行就被截成半截 JSON →
+  # checkChatIntegrity 报「首行解析不出聊天头」→ 保存被拒，浏览器弹「聊天完整性检查失败…
+  # 输入 OVERWRITE」并刷新。补丁让 readFirstLine 只按 LF 切行。
+  # TODO revisit: 每次 nixpkgs 升级，或 ST 上游改了 readFirstLine
+  #   check: grep -n -A8 'function readFirstLine' $out/lib/node_modules/sillytavern/src/util.js，
+  #          看是否还在用 readline；再拿带 U+2028 的聊天头实测一次保存
+  #   then:  上游改成只按 LF 切行后，删掉这个 override 和同目录的 .patch
+  #   last:  2026-12，ST 1.19.1 / Node 24.22.3：上游 release 分支仍用 for-await readline，
+  #          Node 侧 U+2028 分行是有意为之（不会回退），补丁保留；补丁已实测能读出完整首行
+  #   note:  nixpkgs 停在 1.19.1：上游 1.20.0 把状态格式做了不可逆迁移，升级 PR
+  #          NixOS/nixpkgs#605219 至今未合；而 1.20.x 另有保存失败 bug（ST#6529），
+  #          修复 ST#6530 只进了 staging。升上去前确认这两件事都已落地。
+  sillytavernPatched = pkgs.sillytavern.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./sillytavern-readfirstline.patch ];
+  });
 in
 {
   # SillyTavern 原生服务（从 rootless 容器迁入，2026-08）。
@@ -51,6 +69,7 @@ in
   # 明文写进这份进 git 的 yaml，而且它只在 listen: true 时才装载（server-main.js）。
   services.sillytavern = {
     enable = true;
+    package = sillytavernPatched;
     # 注意：必须插值成 string，模块把它直接传给 tmpfiles 的 L+ argument（要求 string）
     configFile = "${../sillytavern.yaml}";
   };

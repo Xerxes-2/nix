@@ -1,0 +1,51 @@
+--- a/src/util.js	2026-12-27 00:08:25.399624603 +1100
++++ b/src/util.js	2026-12-27 00:08:29.681708269 +1100
+@@ -1558,29 +1558,34 @@
+  * @returns {Promise<string>} The first line of the file
+  */
+ export function readFirstLine(filePath) {
++    // Split on LF only. Node's readline (>= 24) also treats U+2028/U+2029 as line
++    // terminators, which truncates a JSONL chat header whose metadata contains one.
+     const stream = fs.createReadStream(filePath, { encoding: 'utf8' });
+-    const rl = readline.createInterface({ input: stream });
+     return new Promise((resolve, reject) => {
++        let buffer = '';
+         let resolved = false;
+-        rl.on('line', line => {
++        const finish = line => {
++            if (resolved) {
++                return;
++            }
+             resolved = true;
+-            rl.close();
+-            stream.close();
+-            resolve(line);
++            stream.destroy();
++            resolve(line.replace(/\r$/, ''));
++        };
++        stream.on('data', chunk => {
++            const newline = chunk.indexOf('\n');
++            if (newline === -1) {
++                buffer += chunk;
++                return;
++            }
++            finish(buffer + chunk.slice(0, newline));
+         });
+-
+-        rl.on('error', error => {
++        stream.on('error', error => {
+             resolved = true;
+             reject(error);
+         });
+-
+         // Handle empty files
+-        stream.on('end', () => {
+-            if (!resolved) {
+-                resolved = true;
+-                resolve('');
+-            }
+-        });
++        stream.on('end', () => finish(buffer));
+     });
+ }
+ 

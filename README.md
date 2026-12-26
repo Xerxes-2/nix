@@ -524,6 +524,19 @@ journalctl -u sillytavern | grep claude-oauth   # 期望看到 Reverse proxy URL
 `pnpm-lock.yaml` 变了，构建会报 pnpmDeps hash 不匹配：把 nix 里的 `hash` 置空，
 rebuild，抄报错里的 `got:` 回去。
 
+**保存聊天报「聊天完整性检查失败」**：不是聊天文件坏了，多半是有 U+2028/U+2029 混进了
+聊天头（`chat_metadata` 里，比如 variables 存的一段提示词）。Node ≥24 的 readline 把这两个
+Unicode 行分隔符也当换行，上游 `readFirstLine()` 借它读 JSONL 第一行，于是首行被截成半截
+JSON，`checkChatIntegrity` 当文件损坏拒写。`services.sillytavern.package` 因此 override 成
+带补丁的包（`hosts/oci/services/sillytavern-readfirstline.patch`，只按 LF 切行）。
+
+```bash
+journalctl -u sillytavern | grep -A1 'could not be parsed as a chat header'   # 确认是这条原因
+```
+
+**别照着弹窗输 OVERWRITE** —— 那是让你确认覆盖一个"读不出来"的文件，真点下去就用
+客户端内存里的版本覆盖磁盘了。
+
 ## Battlesnake
 
 `hosts/oci/services/battlesnake.nix`，代码在自己的仓库
