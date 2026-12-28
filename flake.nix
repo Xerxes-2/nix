@@ -74,11 +74,13 @@
       url = "github:Xerxes-2/battlesnake";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # 自己的 Screeps 引擎 + 24/7 wire 黑匣子采集器，oci 上跑，见
-    # hosts/oci/services/overtick-blackbox.nix。构建输入锁在 Cargo.lock + rust-toolchain.toml，
-    # 所以 follows 没问题；更新 = nix flake update overtick 再 switch。
+    # 自己的 Screeps 引擎 + 私服 + 24/7 wire 黑匣子采集器，oci 上跑，见
+    # hosts/oci/services/overtick.nix 和 overtick-blackbox.nix。构建输入锁在
+    # Cargo.lock + rust-toolchain.toml，所以 follows 没问题。钉在 tag：不带参数的
+    # flake update 不该把引擎/私服顺手换成上游此刻的任意提交（raw .wasm bot
+    # 要跟引擎版本对齐），换版 = 改这一行再 nix flake update overtick 再 switch。
     overtick = {
-      url = "github:Xerxes-2/overtick";
+      url = "github:Xerxes-2/overtick/v0.1.3";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # Rex 终端复用器，oci 上作为 ubuntu 的 personal server 跑（见 hosts/oci/home.nix）。
