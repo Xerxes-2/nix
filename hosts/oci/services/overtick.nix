@@ -29,6 +29,9 @@
       director = true;
       tick-ms = 1000;
       wasm-only = true;
+      # 统一开局：2026-12-29 20:00 AEDT（UTC+11，jiff 解析要求带偏移）。
+      # 开局前世界停在 tick 1，玩家可以先登录、放 spawn、传 bot。
+      start-at = "2026-12-29T20:00+11:00";
     };
   };
 

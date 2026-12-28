@@ -624,12 +624,14 @@ sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 | `director` | `true` | 开 NPC 入侵事件 |
 | `tick-ms` | `1000` | 1 tick/s，和官方一致 |
 | `wasm-only` | `true` | 只跑 raw `.wasm`，拒掉 JS 上传和 console 命令（不启 V8）。bot 必须编成 `wasm32-unknown-unknown`，且可能需按当前 overtick 版本重新编 |
+| `start-at` | `2026-12-29T20:00+11:00` | 统一开局时间，必须带 UTC 偏移（这里是 AEDT）。到点前世界停在 tick 1，玩家可先登录、放 spawn、传 bot |
 
 **朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `closed-registration = true;`
 加进同一个 `settings` 块（重启后生效；别只加这一行把默认项冲掉），否则重启后又开放注册。
 
-**统一开局时间**：开了新世界后可加 `start-at = "2026-12-31T20:00+11:00";`（必须带 UTC 偏移），
-同样要放在 `settings` 块里。开局前玩家可以先登录、放 spawn、传代码。
+**统一开局时间**：`settings.start-at = "2026-12-29T20:00+11:00";`（必须带 UTC 偏移）。
+过了这个时间再重启不会回溯，世界按真实时间继续跑；要再改期就改这里。开局前玩家可以先登录、
+放 spawn、传代码。
 
 **更新**：flake input 钉在 tag（见 `flake.nix` 注释），换版 = 改那一行的 tag 再
 `nix flake update overtick` 再 switch。升级前先备份（`/var/backup/overtick/world.redb`，或
