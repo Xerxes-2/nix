@@ -57,6 +57,9 @@
       # 黑匣子采集器的 Screeps API token（季节服）。作为 LoadCredential 的源文件，
       # 只给 root 读，服务进程通过 systemd credential 目录拿它。
       "screeps-token" = { };
+      # overtick 私服的 Steam Web API key（https://steamcommunity.com/dev/apikey）。
+      # 文件内容必须是 `STEAM_KEY=...`，直接作为 systemd EnvironmentFile 使用。
+      "steam-key" = { };
     };
   };
 

@@ -28,7 +28,7 @@ Home Manager，共用 `modules/home/cli.nix` 那套 CLI 工具。
 ├── hosts/oci/
 │   ├── configuration.nix   # NixOS 入口，imports 下面的模块
 │   ├── boot.nix filesystems.nix network.nix users.nix packages.nix
-│   ├── services/           # wakapi / sillytavern / vaultwarden / ntfy / restic / cloudflared / chive / lazycreep / battlesnake / overtick-blackbox / oracle-cloud-agent / misc
+│   ├── services/           # wakapi / sillytavern / vaultwarden / ntfy / restic / cloudflared / chive / lazycreep / battlesnake / overtick / overtick-blackbox / oracle-cloud-agent / misc
 │   ├── home.nix            # ubuntu 用户的 Home Manager（含 dufs、Rex）
 │   ├── sillytavern.yaml    # SillyTavern 配置（无机密，进 git）
 │   └── chive.toml          # chive 虚拟仓配置（无机密，进 git）
@@ -413,7 +413,7 @@ asahi 保留 30 天、oci 保留 14 天），正常不需要手动跑。
 
 ## 服务出问题时会推送到手机（ntfy）
 
-`hosts/oci/services/ntfy.nix`：oci 上跑 ntfy 服务端，16 个关键单元挂了 `OnFailure=`，
+`hosts/oci/services/ntfy.nix`：oci 上跑 ntfy 服务端，19 个关键单元挂了 `OnFailure=`，
 失败时把 `systemctl status` 的尾巴推到 topic **`oci-alerts`**。
 
 订阅（手机装 ntfy app，或浏览器开 https://ntfy.xerxes2.com）：
@@ -559,6 +559,61 @@ sudo journalctl -u battlesnake -f             # 每回合一行 move ... (x ms)�
 **天梯 A/B**：程序自带按 game id 首位奇偶分组的对照（`start` 日志里 `arm=legacy/new`），
 用来在同一批对手上比较新旧配置（现在比的是新旧 Standard 权重）；`SNAKE_AB=0` 关闭。
 
+## Screeps 私服（overtick）
+
+`hosts/oci/services/overtick.nix`，用同一个 [overtick](https://github.com/Xerxes-2/overtick)
+flake input 提供的包和 `services.overtick` 模块。上游文档明确说连接不加密、谁连得上谁就能注册，
+所以**只给 tailnet 里的朋友玩**，不走 cloudflared、不开公网防火墙；`openFirewall = true` 会
+放行所有网卡，故意不用。
+
+**Tailscale 进 tailnet**：主机 `services.tailscale` 早就 enable 但一直没登录，首次手动 enroll：
+
+```bash
+sudo tailscale up --hostname=oci    # 按提示打开登录链接；prefs 存在 /var/lib/tailscale，重启不掉
+tailscale ip -4                     # 给朋友的地址，端口 21025
+```
+
+别把朋友拉进整条 tailnet（`oci-rex` 等节点会一起暴露）：在 Tailscale 控制台把 **oci 单个节点**
+Share 给他们即可，他们装 Tailscale 客户端连上后，在 Steam 的 Screeps 里把 `100.x.y.z` 填成私服
+地址、端口 `21025`、服务器密码留空，首次进游戏起用户名、选房放 spawn。防火墙只放行
+`tailscale0` 的 21025（`hosts/oci/services/overtick.nix`），公网网卡不通。
+
+**Steam Web API key** 在 sops 的 `steam-key`，内容必须是 `STEAM_KEY=...` 一行（environmentFile
+格式），首次部署时是占位值 `STEAM_KEY=REPLACE_ME`：
+
+```bash
+# key 从 https://steamcommunity.com/dev/apikey 申请
+read -rs KEY          # 粘贴 key 后回车（不进 shell 历史）
+nix shell nixpkgs#sops -c sops set /etc/nixos/secrets/oci.yaml '["steam-key"]' "\"STEAM_KEY=$KEY\""
+sudo systemctl restart overtick
+sudo journalctl -u overtick -n 5        # 第一行必须出现 steam=true，steam=false 说明没拿到 key
+```
+
+| 东西 | 位置 | 为何 |
+|---|---|---|
+| 世界存档 | `/var/lib/private/overtick/world.redb`（`/var/lib/overtick` 是 systemd 的 symlink） | DynamicUser 的 StateDirectory，在 `@varlib` 里随小时快照走 |
+| 离线备份 | `/var/backup/overtick/world.redb` ← 每日 02:40 的 `backup-overtick` | redb 运行中拷贝可能损坏，脚本停服几秒原子拷贝；restic 03:00 收走；失败进 ntfy |
+| Steam key | sops `steam-key` → `/run/secrets/steam-key` | 直接做 systemd EnvironmentFile |
+| 端口 | `0.0.0.0:21025`，但防火墙只放行 `tailscale0` | tailnet IP 动态，bind 只能写 0.0.0.0，真正的门是接口规则 |
+
+**给玩家发 token**（上传代码用；token 永久有效且目前不能吊销，要私发）。服务运行时
+redb 有锁，必须先停服：
+
+```bash
+sudo systemctl stop overtick
+sudo overtick token PLAYER_NAME --db /var/lib/overtick/world.redb
+sudo systemctl start overtick
+```
+
+**统一开局时间**：开了新世界后可在 `hosts/oci/services/overtick.nix` 里加
+`settings.start-at = "2026-12-31T20:00+11:00";`（必须带 UTC 偏移），但 `settings` 只要设任何一项
+就会替换模块默认的 `sector = true` / `director = true` / `tick-ms = 1000`，记得一起写上。
+开局前玩家可以先登录、放 spawn、传代码。
+
+**更新**：flake input 钉在 tag（见 `flake.nix` 注释），换版 = 改那一行的 tag 再
+`nix flake update overtick` 再 switch。升级前先备份（`/var/backup/overtick/world.redb` 或手动
+停服拷贝）；玩家上传的 raw `.wasm` 可能要用同一版 overtick 重新编译。
+
 ## 黑匣子（overtick-blackbox）
 
 `hosts/oci/services/overtick-blackbox.nix`，代码在自己的仓库
@@ -590,7 +645,8 @@ sudo ls /var/cache/overtick-blackbox       # WAL 与 flush 出来的 parquet
 curl http://127.0.0.1:9140/health          # {"ok":true,"ticks":…,"segments":…}
 ```
 
-**更新**：`nix flake update overtick` 再 switch。查询/回放用同一个仓库的二进制
+**更新**：flake input 钉在 tag（见 `flake.nix` 注释），换版 = 改那一行的 tag 再
+`nix flake update overtick` 再 switch。查询/回放用同一个仓库的二进制
 （`overtick-blackbox query --data-dir /var/cache/overtick-blackbox …`，要 sudo 才能读
 DynamicUser 的目录）。
 
