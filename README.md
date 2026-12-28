@@ -583,7 +583,7 @@ Share 给他们即可，他们装 Tailscale 客户端连上后，在 Steam 的 S
 
 ```bash
 # key 从 https://steamcommunity.com/dev/apikey 申请
-read -rs KEY          # 粘贴 key 后回车（不进 shell 历史）
+read -s KEY           # 粘贴 key 后回车（不进 shell 历史）
 nix shell nixpkgs#sops -c sops set /etc/nixos/secrets/oci.yaml '["steam-key"]' "\"STEAM_KEY=$KEY\""
 sudo systemctl restart overtick
 sudo journalctl -u overtick -n 5        # 第一行必须出现 steam=true，steam=false 说明没拿到 key
@@ -615,14 +615,21 @@ sudo overtick admin --db /var/lib/overtick/world.redb token PLAYER_NAME
 sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 ```
 
-**朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `settings.closed-registration = true;`
-加进 `hosts/oci/services/overtick.nix`（⚠️ `settings` 只要设任何一项就会替换模块默认的
-`sector = true` / `director = true` / `tick-ms = 1000`，记得把这三个也写上），否则重启后又开放注册。
+**当前世界设置**（`hosts/oci/services/overtick.nix` 的 `settings`，⚠️ 写 `settings` 会整体替换
+模块默认的 `sector = true` / `director = true` / `tick-ms = 1000`，所以默认项都照抄）：
 
-**统一开局时间**：开了新世界后可在 `hosts/oci/services/overtick.nix` 里加
-`settings.start-at = "2026-12-31T20:00+11:00";`（必须带 UTC 偏移），但 `settings` 只要设任何一项
-就会替换模块默认的 `sector = true` / `director = true` / `tick-ms = 1000`，记得一起写上。
-开局前玩家可以先登录、放 spawn、传代码。
+| 项 | 值 | 说明 |
+|---|---|---|
+| `sectors` | `"4x4"` | 16 个 sector 网格（每个 10x10 房间，跨区之间加连接带 → `4*10+1` = 41x41 = 1681 房间、16 个 center）。不写 `sectors` 而写 `--sector` 是单个 sector 100 房间。**地图 flag 只对新世界生效**：改这里（或 `seed`）必须先停服删掉旧 `world.redb`，否则沿用旧世界 |
+| `director` | `true` | 开 NPC 入侵事件 |
+| `tick-ms` | `1000` | 1 tick/s，和官方一致 |
+| `wasm-only` | `true` | 只跑 raw `.wasm`，拒掉 JS 上传和 console 命令（不启 V8）。bot 必须编成 `wasm32-unknown-unknown`，且可能需按当前 overtick 版本重新编 |
+
+**朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `closed-registration = true;`
+加进同一个 `settings` 块（重启后生效；别只加这一行把默认项冲掉），否则重启后又开放注册。
+
+**统一开局时间**：开了新世界后可加 `start-at = "2026-12-31T20:00+11:00";`（必须带 UTC 偏移），
+同样要放在 `settings` 块里。开局前玩家可以先登录、放 spawn、传代码。
 
 **更新**：flake input 钉在 tag（见 `flake.nix` 注释），换版 = 改那一行的 tag 再
 `nix flake update overtick` 再 switch。升级前先备份（`/var/backup/overtick/world.redb`，或

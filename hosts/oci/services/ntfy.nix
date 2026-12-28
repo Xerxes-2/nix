@@ -27,7 +27,7 @@ let
     "battlesnake"
     # 黑匣子采集器自己会重连，进 failed 说明配置/凭据/启动就坏了
     "overtick-blackbox"
-    # 私服本体 + 每日离线备份（备份脚本失败可能意味着停服后没把服务器拉回来）
+    # 私服本体 + 每日在线备份（admin backup 走 socket，服务挂了备份也会跟着失败）
     "overtick"
     "backup-overtick"
     "btrfs-scrub--" # 单元名由挂载点 "/" 转义而来（escapeSystemdPath）

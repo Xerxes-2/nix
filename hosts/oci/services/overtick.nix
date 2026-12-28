@@ -18,8 +18,18 @@
     # sops steam-key：内容必须是 environmentFile 格式的 `STEAM_KEY=...` 一行。
     # 没拿到键时日志第一行是 steam=false，登录报 authentication method is not supported。
     environmentFile = config.sops.secrets."steam-key".path;
-    # 保持模块默认 settings = { sector = true; director = true; tick-ms = 1000; }。
-    # 要统一开局时间就加 start-at（注意设任何一项都会替换掉这三个默认值）。
+    # 写 settings 会整体替换模块默认值（sector/director/tick-ms），所以默认项照抄。
+    # sectors 用字符串 "WxH"：4x4 = 16 个 sector，每个 10x10 房间，外加跨区连接带
+    # （width = sx*10+1），共 41x41 = 1681 房间、16 个 center；默认单 sector 只有 100。
+    # 地图 flag 只对新世界生效，改这里必须同时删掉旧 world.redb 才会重生成。
+    # wasm-only：只跑上传的 raw .wasm，拒掉 JS 上传和 console 命令，省得服务器
+    # 起 V8；朋友的 bot 要按 overtick 版本编成 wasm32-unknown-unknown。
+    settings = {
+      sectors = "4x4";
+      director = true;
+      tick-ms = 1000;
+      wasm-only = true;
+    };
   };
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 21025 ];
