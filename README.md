@@ -592,18 +592,32 @@ sudo journalctl -u overtick -n 5        # 第一行必须出现 steam=true，ste
 | 东西 | 位置 | 为何 |
 |---|---|---|
 | 世界存档 | `/var/lib/private/overtick/world.redb`（`/var/lib/overtick` 是 systemd 的 symlink） | DynamicUser 的 StateDirectory，在 `@varlib` 里随小时快照走 |
-| 离线备份 | `/var/backup/overtick/world.redb` ← 每日 02:40 的 `backup-overtick` | redb 运行中拷贝可能损坏，脚本停服几秒原子拷贝；restic 03:00 收走；失败进 ntfy |
+| 备份 | `/var/backup/overtick/world.redb` ← 每日 02:40 的 `backup-overtick` | 走 0.2.0 的 `overtick admin backup`，服务不停；restic 03:00 收走；失败进 ntfy |
 | Steam key | sops `steam-key` → `/run/secrets/steam-key` | 直接做 systemd EnvironmentFile |
 | 端口 | `0.0.0.0:21025`，但防火墙只放行 `tailscale0` | tailnet IP 动态，bind 只能写 0.0.0.0，真正的门是接口规则 |
 
-**给玩家发 token**（上传代码用；token 永久有效且目前不能吊销，要私发）。服务运行时
-redb 有锁，必须先停服：
+**运行时管理**：0.2.0 起 `overtick admin` 通过 `<db>.admin/socket` 跟运行中的服务对话，不用停服
+（socket 属于 DynamicUser，sudo 才连得上）。常用子命令：`status`、`players`、`token NAME`、
+`revoke NAME [PREFIX]`、`pause`/`resume`、`tick-ms N`、`registration open|closed`、`respawn NAME`、
+`backup FILE`。命令行的 pause / tick-ms / registration 只持续到下次重启，重启后看 serve 的 flag。
 
-```bash
-sudo systemctl stop overtick
-sudo overtick token PLAYER_NAME --db /var/lib/overtick/world.redb
-sudo systemctl start overtick
+```fish
+sudo overtick admin --db /var/lib/overtick/world.redb status
+sudo overtick admin --db /var/lib/overtick/world.redb players
 ```
+
+**给玩家发 token**（上传代码用；永久有效，0.2.0 起可以 `revoke`，照旧私发）。对方要先登录过一次
+并起好用户名：
+
+```fish
+sudo overtick admin --db /var/lib/overtick/world.redb token PLAYER_NAME
+# 泄露就吊销：单个 token 用前缀，或 revoke NAME 清掉他全部 token 和密码
+sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
+```
+
+**朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `settings.closed-registration = true;`
+加进 `hosts/oci/services/overtick.nix`（⚠️ `settings` 只要设任何一项就会替换模块默认的
+`sector = true` / `director = true` / `tick-ms = 1000`，记得把这三个也写上），否则重启后又开放注册。
 
 **统一开局时间**：开了新世界后可在 `hosts/oci/services/overtick.nix` 里加
 `settings.start-at = "2026-12-31T20:00+11:00";`（必须带 UTC 偏移），但 `settings` 只要设任何一项
@@ -611,8 +625,9 @@ sudo systemctl start overtick
 开局前玩家可以先登录、放 spawn、传代码。
 
 **更新**：flake input 钉在 tag（见 `flake.nix` 注释），换版 = 改那一行的 tag 再
-`nix flake update overtick` 再 switch。升级前先备份（`/var/backup/overtick/world.redb` 或手动
-停服拷贝）；玩家上传的 raw `.wasm` 可能要用同一版 overtick 重新编译。
+`nix flake update overtick` 再 switch。升级前先备份（`/var/backup/overtick/world.redb`，或
+`sudo overtick admin --db /var/lib/overtick/world.redb backup FILE`）；停服重启就会保存世界。
+玩家上传的 raw `.wasm` 可能要用同一版 overtick 重新编译。
 
 ## 黑匣子（overtick-blackbox）
 

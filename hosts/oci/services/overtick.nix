@@ -24,27 +24,25 @@
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 21025 ];
 
-  # redb 运行中拷贝可能损坏（docs/SERVER.md 要求停服再备份）。每天停服几秒做
-  # 一次原子拷贝，restic 03:00 收走这个目录；中途失败也要把服务器拉回来。
+  # 0.2.0 起 `overtick admin backup` 在服务运行时做一致性备份（docs/SERVER.md 禁止
+  # 手抄运行中的 --db），不用再停服。备份里有全部 token，目录 0700 + UMask 0077。
+  # 命令经 <db>.admin/socket，socket 属于 DynamicUser，root 才连得上，所以跑 root。
   systemd.tmpfiles.rules = [ "d /var/backup/overtick 0700 root root -" ];
 
   systemd.services.backup-overtick = {
-    description = "overtick 世界离线备份（停服拷贝 world.redb）";
-    path = [
-      pkgs.coreutils
-      pkgs.systemd
-    ];
-    serviceConfig.Type = "oneshot";
+    description = "overtick 世界备份（admin backup，服务不停）";
+    requires = [ "overtick.service" ];
+    after = [ "overtick.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      UMask = "0077";
+    };
     script = ''
       set -eu
-      systemctl stop overtick.service
-      trap 'systemctl start overtick.service' EXIT
-      # DynamicUser 的 StateDirectory 实现在 /var/lib/private 下
-      src=/var/lib/private/overtick/world.redb
-      if [ -f "$src" ]; then
-        install -m 0600 "$src" /var/backup/overtick/world.redb.new
-        mv -f /var/backup/overtick/world.redb.new /var/backup/overtick/world.redb
-      fi
+      # /var/lib/overtick 是服务运行时才有的 symlink，admin 只在服务活着时可用
+      ${config.services.overtick.package}/bin/overtick admin \
+        --db /var/lib/overtick/world.redb \
+        backup /var/backup/overtick/world.redb
     '';
   };
 
