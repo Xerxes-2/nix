@@ -78,6 +78,21 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "determinate": {
       "inputs": {
         "determinate-nixd-aarch64-darwin": "determinate-nixd-aarch64-darwin",
@@ -413,22 +428,23 @@
     },
     "overtick": {
       "inputs": {
+        "crane": "crane",
         "nixpkgs": [
           "nixpkgs-unstable"
         ],
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798447532,
-        "narHash": "sha256-cjMQLYr86zhILU3e7NO5YYPIFrF5LyreTIxnVjyFato=",
+        "lastModified": 1798449872,
+        "narHash": "sha256-XELLlle5h/4LDSuPqKczNTi8G/B5nrQSPgscMTugz/w=",
         "owner": "Xerxes-2",
         "repo": "overtick",
-        "rev": "b08535c02e8ab304293777fbc1f9a98a98b6b9cd",
+        "rev": "bd7b7ac127f5820015a499c3b19169ebeec8407b",
         "type": "github"
       },
       "original": {
         "owner": "Xerxes-2",
-        "ref": "v0.2.2",
+        "ref": "v0.2.3",
         "repo": "overtick",
         "type": "github"
       }
