@@ -624,6 +624,7 @@ sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 | `director` | `true` | 开 NPC 入侵事件 |
 | `tick-ms` | `1000` | 1 tick/s，和官方一致 |
 | `wasm-only` | `true` | 只跑 raw `.wasm`，拒掉 JS 上传和 console 命令（不启 V8）。bot 必须编成 `wasm32-unknown-unknown`，且可能需按当前 overtick 版本重新编 |
+| `cpu-limit` | `100` | 每个玩家每 tick 的 `Game.cpu.limit`（官方 20，私服放宽到 100） |
 | `start-at` | `2026-12-29T20:00+11:00` | 统一开局时间，必须带 UTC 偏移（这里是 AEDT）。到点前世界停在 tick 1，玩家可先登录、放 spawn、传 bot |
 
 **朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `closed-registration = true;`
