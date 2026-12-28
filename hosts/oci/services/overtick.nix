@@ -37,7 +37,8 @@
     };
   };
 
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 21025 ];
+  # 21026 是临时测速服端口（用生产库副本 + tick-ms=1 压测），测完删掉这行。
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 21025 21026 ];
 
   # 0.2.0 起 `overtick admin backup` 在服务运行时做一致性备份（docs/SERVER.md 禁止
   # 手抄运行中的 --db），不用再停服。备份里有全部 token，目录 0700 + UMask 0077。
