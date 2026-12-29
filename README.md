@@ -626,6 +626,7 @@ sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 | `wasm-only` | `true` | 只跑 raw `.wasm`，拒掉 JS 上传和 console 命令（不启 V8）。bot 必须编成 `wasm32-unknown-unknown`，且可能需按当前 overtick 版本重新编 |
 | `cpu-limit` | `100` | 每个玩家每 tick 的 `Game.cpu.limit`（官方 20，私服放宽到 100） |
 | `start-at` | `2026-12-29T20:00+11:00` | 统一开局时间，必须带 UTC 偏移（这里是 AEDT）。到点前世界停在 tick 1，玩家可先登录、放 spawn、传 bot |
+| `history-dir` | `/var/lib/overtick/history` | 房间回放全部落盘（默认只在内存留 64MiB，重启丢）。4x4 图 20 活跃房间 1 tick/s 约 1GB/天，剩 <1GiB 时停写；`backup` 不复制它 |
 
 **朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `closed-registration = true;`
 加进同一个 `settings` 块（重启后生效；别只加这一行把默认项冲掉），否则重启后又开放注册。

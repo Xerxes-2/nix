@@ -34,6 +34,12 @@
       # 统一开局：2026-12-29 20:00 AEDT（UTC+11，jiff 解析要求带偏移）。
       # 开局前世界停在 tick 1，玩家可以先登录、放 spawn、传 bot。
       start-at = "2026-12-29T20:00+11:00";
+      # 回放落盘：默认只在内存留最近 64MiB，重启就没；写盘后 4x4 图、20 个
+      # 活跃房间、1 tick/s 约 1GB/天（上游估），剩 <1GiB 时自动停写。放在
+      # StateDirectory 里（/var/lib/private/overtick/history，0700，DynamicUser 可写）；
+      # `backup` 不复制它，需要长期留就手动拷到 /var/backup/overtick。
+      # @varlib 会被 snapper 每小时快照，7 天内的旧回放会被快照钉住空间。
+      history-dir = "/var/lib/overtick/history";
     };
   };
 
