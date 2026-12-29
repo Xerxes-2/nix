@@ -1,6 +1,7 @@
 # ===== overtick-blackbox（Screeps wire 黑匣子采集器）=====
 {
   lib,
+  pkgs,
   inputs,
   ...
 }:
@@ -9,6 +10,16 @@
 
   services.overtick-blackbox = {
     enable = true;
+    # TODO revisit: 上游给 mkBlackbox 加 doCheck=false（对齐 mkServer）后删掉这个 override。
+    #   check: 升级 overtick 时看其 flake.nix 的 mkBlackbox 是否已带 doCheck=false
+    #   then:  删除这里的 package 覆盖，直接用模块默认包
+    #   last:   2026-12, 0.2.9 的 mkBlackbox 仍会跑测试，Nix 沙箱无系统 CA 证书，
+    #           两个新加的 screeps 网络测试 panic（rustls No CA certificates）。
+    package =
+      inputs.overtick.packages.${pkgs.stdenv.hostPlatform.system}.overtick-blackbox.overrideAttrs
+        (old: {
+          doCheck = false;
+        });
     # 必须与 bot 的 declarations.blackbox.room 一致：bot 把 wire 帧压缩塞进这个房间的
     # RoomVisual，采集器订阅 room:<shard>/<room> 频道收。
     sinkRoom = "W0N0";
