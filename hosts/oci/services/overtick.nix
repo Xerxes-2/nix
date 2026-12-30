@@ -26,6 +26,9 @@
     # 起 V8；朋友的 bot 要按 overtick 版本编成 wasm32-unknown-unknown。
     settings = {
       sectors = "4x4";
+      # 赛季 12 规则对齐现网（trader 计分、stronghold 战利品 1/5、keeper 每 50 tick 重读路径、
+      # highway keeper lair 进地图——0.2.16 起对已有旧世界也会补上 lairs）。
+      season12 = true;
       director = true;
       tick-ms = 1000;
       wasm-only = true;
