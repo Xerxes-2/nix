@@ -43,6 +43,9 @@
       # `backup` 不复制它，需要长期留就手动拷到 /var/backup/overtick。
       # @varlib 会被 snapper 每小时快照，7 天内的旧回放会被快照钉住空间。
       history-dir = "/var/lib/overtick/history";
+      # 朋友都注册完了，关掉注册（0.2.0+ 的 --closed-registration）。
+      # admin 的 `registration closed` 只管到下次重启，所以写进配置持久化。
+      closed-registration = true;
     };
   };
 
