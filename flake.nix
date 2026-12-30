@@ -80,7 +80,7 @@
     # flake update 不该把引擎/私服顺手换成上游此刻的任意提交（raw .wasm bot
     # 要跟引擎版本对齐），换版 = 改这一行再 nix flake update overtick 再 switch。
     overtick = {
-      url = "github:Xerxes-2/overtick/v0.2.24";
+      url = "github:Xerxes-2/overtick/v0.2.25";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # Rex 终端复用器，oci 上作为 ubuntu 的 personal server 跑（见 hosts/oci/home.nix）。
