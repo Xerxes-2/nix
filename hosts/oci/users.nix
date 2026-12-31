@@ -63,9 +63,23 @@
     };
   };
 
-  # ssh 仅密钥登录；sudo 需要密码，作为“拿到 ssh key ≠ 拿到 root”的第二道关。
-  # 密码来自 sops 里的 ubuntu-hash，改密码走 sops + rebuild（见上 mutableUsers 注释）。
+  # ssh 仅密钥登录；wheel 组默认仍需密码，只有 ubuntu 自己 NOPASSWD（运维/自动化
+  # 免手输 sudo）。这是明知的权衡：ubuntu 身份下被攻陷的进程或泄露的 ssh key
+  # 可直接提权到 root；root 的串口救援密码（root-hash）保留，网络挂了还能进控制台。
+  # extraRules 默认排在模块生成的 %wheel 规则（mkOrder 600）之后，后匹配优先，
+  # 所以这里 NOPASSWD 能盖过 wheelNeedsPassword = true 的默认规则。
   security.sudo.wheelNeedsPassword = true;
+  security.sudo.extraRules = [
+    {
+      users = [ "ubuntu" ];
+      commands = [
+        {
+          command = "ALL";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 
   programs.fish.enable = true;
   programs.nix-ld.enable = true; # 兼容家目录里非 nix 编译的二进制
