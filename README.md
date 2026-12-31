@@ -624,7 +624,7 @@ sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 | `director` | `true` | 开 NPC 入侵事件 |
 | `season12` | `true` | 赛季 12 规则（0.2.16 起对已有世界也补 highway keeper lair） |
 | `tick-ms` | `1000` | 1 tick/s，和官方一致 |
-| `wasm-only` | `true` | 只跑 raw `.wasm`，拒掉 JS 上传和 console 命令（不启 V8）。bot 必须编成 `wasm32-unknown-unknown`，且可能需按当前 overtick 版本重新编 |
+| `wasm-only` | 不设 | 未开：raw `.wasm` 和 JS bot 都能上传，console 与 Memory 编辑可用（0.2.11 起 JS bot 各自独立进程，有 CPU/内存上限）。开了就只跑 raw `.wasm`，拒 JS 上传和 console 命令 |
 | `cpu-limit` | `100` | 每个玩家每 tick 的 `Game.cpu.limit`（官方 20，私服放宽到 100） |
 | `start-at` | `2026-12-29T20:00+11:00` | 统一开局时间，必须带 UTC 偏移（这里是 AEDT）。到点前世界停在 tick 1，玩家可先登录、放 spawn、传 bot |
 | `history-dir` | `/var/lib/overtick/history` | 房间回放全部落盘（默认只在内存留 64MiB，重启丢）。4x4 图 20 活跃房间 1 tick/s 约 1GB/天，剩 <1GiB 时停写；`backup` 不复制它 |

@@ -22,8 +22,8 @@
     # sectors 用字符串 "WxH"：4x4 = 16 个 sector，每个 10x10 房间，外加跨区连接带
     # （width = sx*10+1），共 41x41 = 1681 房间、16 个 center；默认单 sector 只有 100。
     # 地图 flag 只对新世界生效，改这里必须同时删掉旧 world.redb 才会重生成。
-    # wasm-only：只跑上传的 raw .wasm，拒掉 JS 上传和 console 命令，省得服务器
-    # 起 V8；朋友的 bot 要按 overtick 版本编成 wasm32-unknown-unknown。
+    # 不再开 wasm-only：JS bot 自 0.2.11 起各自独立进程 + 资源上限，崩了只损失
+    # 一个 bot 的一 tick；玩家可以上传 JS、用 console 和改 Memory。
     settings = {
       sectors = "4x4";
       # 赛季 12 规则对齐现网（trader 计分、stronghold 战利品 1/5、keeper 每 50 tick 重读路径、
@@ -31,7 +31,6 @@
       season12 = true;
       director = true;
       tick-ms = 1000;
-      wasm-only = true;
       # 每个玩家每 tick 的 Game.cpu.limit（官方是 20，私服给到 100 方便写 bot）
       cpu-limit = 100;
       # 统一开局：2026-12-29 20:00 AEDT（UTC+11，jiff 解析要求带偏移）。
