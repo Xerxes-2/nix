@@ -435,16 +435,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798686382,
-        "narHash": "sha256-fn9lH1ldBdjPtVYSaEBxCqOfvZAdnJrtbFtiorCYTqw=",
+        "lastModified": 1798711167,
+        "narHash": "sha256-SXieHAD1E9XjmPsxHE/DUIW3PPFmT4cwKBGfNV7kkNI=",
         "owner": "Xerxes-2",
         "repo": "overtick",
-        "rev": "c26a92add22040e91b8d099d3a0f6532bc8099ea",
+        "rev": "93469041568072a22dda87d47eb7aca6f11a405f",
         "type": "github"
       },
       "original": {
         "owner": "Xerxes-2",
-        "ref": "v0.2.29",
+        "ref": "v0.2.30",
         "repo": "overtick",
         "type": "github"
       }
