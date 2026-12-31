@@ -24,7 +24,7 @@ let
     # 一个不可信的 Archive 会让它拒绝启动而不是静默重建 —— 那正是最该被叫醒的时刻
     "chive-paper"
     # Restart=always 兜住偶发崩溃；进 failed 说明连续起不来，天梯上每局都在判负
-    "battlesnake"
+    # "battlesnake"  # 2026-12 暂停，见 battlesnake.nix；留着这个名字会在 systemd.services 里复活一个没有 ExecStart 的空 unit
     # 黑匣子采集器自己会重连，进 failed 说明配置/凭据/启动就坏了
     "overtick-blackbox"
     # 私服本体 + 每日在线备份（admin backup 走 socket，服务挂了备份也会跟着失败）

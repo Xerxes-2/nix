@@ -542,6 +542,9 @@ journalctl -u sillytavern | grep -A1 'could not be parsed as a chat header'   # 
 `hosts/oci/services/battlesnake.nix`，代码在自己的仓库
 [battlesnake](https://github.com/Xerxes-2/battlesnake)（flake input，提供包和 `services.battlesnake` 模块）。
 
+> **当前已停用**（`services.battlesnake.enable = false`），把 CPU 让给 overtick 私服；
+> 要复活改回 `true` 再 switch，并确认 Oracle VCN 的 TCP 8100 规则还在。
+
 **Battlesnake 上填的 URL 是直连的 `http://152.67.123.41:8100`**，不是隧道域名：免费套餐的
 Cloudflare 会把请求转到伦敦/阿姆斯特丹等远处机房再进悉尼隧道，实测比直连慢 4–6 倍，
 500ms 超时根本不够（原因和数据见 `battlesnake.nix` 注释）。直连需要两处放行 TCP 8100：
