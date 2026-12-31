@@ -626,13 +626,13 @@ sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 | `tick-ms` | `1000` | 1 tick/s，和官方一致 |
 | `wasm-only` | 不设 | 未开：raw `.wasm` 和 JS bot 都能上传，console 与 Memory 编辑可用（0.2.11 起 JS bot 各自独立进程，有 CPU/内存上限）。开了就只跑 raw `.wasm`，拒 JS 上传和 console 命令 |
 | `cpu-limit` | `100` | 每个玩家每 tick 的 `Game.cpu.limit`（官方 20，私服放宽到 100） |
-| `start-at` | `2026-12-29T20:00+11:00` | 统一开局时间，必须带 UTC 偏移（这里是 AEDT）。到点前世界停在 tick 1，玩家可先登录、放 spawn、传 bot |
+| `start-at` | （已删） | 0.2.29 起只对**新世界**生效并存入数据库，重启改参数不再影响已有世界；新世界开局用 `admin new-world --start-at ...`，已有世界用 `admin pause` |
 | `history-dir` | `/var/lib/overtick/history` | 房间回放全部落盘（默认只在内存留 64MiB，重启丢）。4x4 图 20 活跃房间 1 tick/s 约 1GB/天，剩 <1GiB 时停写；`backup` 不复制它 |
 
 **朋友都注册完后锁服**：先 `registration closed` 立刻生效，再把 `closed-registration = true;`
 加进同一个 `settings` 块（重启后生效；别只加这一行把默认项冲掉），否则重启后又开放注册。
 
-**统一开局时间**：`settings.start-at = "2026-12-29T20:00+11:00";`（必须带 UTC 偏移）。
+**统一开局时间**：0.2.29 起用 `sudo overtick admin --db /var/lib/overtick/world.redb new-world --start-at 2026-12-31T20:00+11:00`（必须带 UTC 偏移；可顺便带 `--sectors`）；对已在跑的世界想停住用 `admin pause` 或启动参数 `--paused`。
 过了这个时间再重启不会回溯，世界按真实时间继续跑；要再改期就改这里。开局前玩家可以先登录、
 放 spawn、传代码。
 

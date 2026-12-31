@@ -33,9 +33,9 @@
       tick-ms = 1000;
       # 每个玩家每 tick 的 Game.cpu.limit（官方是 20，私服给到 100 方便写 bot）
       cpu-limit = 100;
-      # 统一开局：2026-12-29 20:00 AEDT（UTC+11，jiff 解析要求带偏移）。
-      # 开局前世界停在 tick 1，玩家可以先登录、放 spawn、传 bot。
-      start-at = "2026-12-29T20:00+11:00";
+      # 0.2.29 起 --start-at 只对**新世界**生效并记在数据库里（重启换/删参数都不改）。
+      # 本世界 2026-12-29 20:00 AEDT 已开局，所以这里不再写 start-at；
+      # 以后开新世界统一开局用 `overtick admin new-world --start-at ...`，或就地 `admin pause`。
       # 回放落盘：默认只在内存留最近 64MiB，重启就没；写盘后 4x4 图、20 个
       # 活跃房间、1 tick/s 约 1GB/天（上游估），剩 <1GiB 时自动停写。放在
       # StateDirectory 里（/var/lib/private/overtick/history，0700，DynamicUser 可写）；
