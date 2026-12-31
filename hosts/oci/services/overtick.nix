@@ -65,10 +65,15 @@
     };
     script = ''
       set -eu
-      # /var/lib/overtick 是服务运行时才有的 symlink，admin 只在服务活着时可用
+      # /var/lib/overtick 是服务运行时才有的 symlink，admin 只在服务活着时可用。
+      # admin backup 拒绝覆盖已存在的文件（File exists），所以先写 .new 再原子替换；
+      # 备份失败时旧的 world.redb 保持不变。
+      new=/var/backup/overtick/world.redb.new
+      rm -f "$new"
       ${config.services.overtick.package}/bin/overtick admin \
         --db /var/lib/overtick/world.redb \
-        backup /var/backup/overtick/world.redb
+        backup "$new"
+      mv -f "$new" /var/backup/overtick/world.redb
     '';
   };
 
