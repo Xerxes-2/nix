@@ -1,10 +1,11 @@
-# ===== battlesnake（自己的 Battlesnake 蛇，F#）=====
+# ===== battlesnake（自己的 Battlesnake 蛇，Rust）=====
 { inputs, ... }:
 {
   # 2026-12 暂停：让出 oci CPU 给 overtick 私服（平时也占约 1% 单核 + 120MB）。
-  # 不能只写 services.battlesnake.enable = false：上游模块无条件生成 unit，关掉 enable
-  # 会留下没有 ExecStart 的坏 unit，switch 时 systemd 拒绝启动导致整个 switch 失败。
-  # 所以直接不 import 模块（unit 和 8100 防火墙规则随之消失）。
+  # 只写 enable = false 还不够：ntfy.nix 的 monitoredUnits 会遍历着给每个名字挂
+  # OnFailure，把已关闭的 battlesnake 复活成一个没有 ExecStart 的空 unit，switch 时
+  # systemd 拒绝启动导致整个 switch 失败（NOPERMISSION）。所以不 import 模块 + 从
+  # monitoredUnits 撤掉名字（unit 和 8100 防火墙规则随之消失）。
   # 复活：恢复下面 import + services 块，再 switch；Oracle VCN 的 TCP 8100 规则是手动的，
   # 顺便确认还在。当时的配置：
   #   imports = [ inputs.battlesnake.nixosModules.default ];
