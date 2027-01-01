@@ -217,6 +217,13 @@ nixos-rebuild switch --flake .#macmini --target-host xerxes2@macmini.local --sud
   从 x86_64 工作站运行 `bash -e scripts/flake-update.sh b43-ht` 更新后部署
   （`nix run .#update` 的 app 仅提供 aarch64）；本地试验可 `--override-input b43-ht path:...`。
 - Wi‑Fi 密码不进仓库，在机器上 `nmtui` 配。
+- **Wi‑Fi 固定在 2.4GHz**（2027-01，同样只存在机器上的 `DECO` 连接里，重装要重设）：
+  现在的位置 5GHz 只有 −62 dBm，丢包 40–60%、上行几乎不通（6.18.55 和 6.18.71 都一样，
+  不是升级退化），不固定的话约每 5 分钟在两个频段间来回切。2.4GHz 为 −40 dBm、不丢包。
+  固定：`sudo nmcli c modify DECO 802-11-wireless.band bg`；挪近路由器后改成 `""` 恢复自动，
+  改完 `sudo nmcli c up DECO` 生效。
+- **只有 Wi‑Fi 时别在线 `switch` 大版本升级**：会先停 NetworkManager，断了可能连不回来。
+  改用 `nixos-rebuild boot`（其余参数同上）再重启。
 - **有线接局域网**：NetworkManager 的持久连接 `lan` 绑定 `enp2s0f0`，自动连接，
   IPv4 DHCP、IPv6 auto（原 `direct` 连接已改名，不再仅链路本地）。连接配置保存在机器上，
   换机时需重建；插路由器 LAN 口后可用 `ssh xerxes2@macmini.local`，或在路由器查 DHCP 地址。

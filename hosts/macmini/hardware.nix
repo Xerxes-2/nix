@@ -51,10 +51,9 @@
   # TODO revisit: 升级 nixpkgs 后
   #   check: nix build .#nixosConfigurations.macmini.config.system.build.toplevel
   #   then:  编译失败就选 kernel-module.nix 的 meta.broken 范围内的 LTS；
-  #          当前要求 >= 6.16 且 < 7.4，不能退到 6.12
-  #   last:  2026-12, nixpkgs 23bf328：linuxPackages 6.18.68，在
-  #          kernel-module.nix 的 >= 6.16 且 < 7.4 范围内（bcachefs 模块的调试
-  #          信息由它自己的 postBuild 剥离）。macmini 系统构建未实跑（待验证）
+  #          当前要求 >= 6.16 且 < 7.5，不能退到 6.12
+  #   last:  2027-01, nixpkgs 0a961f2：6.18.71 + bcachefs 1.40.2 完整构建并实机
+  #          启动，scrub 两块盘 0 错误；initrd 仍是 34 MB
   boot.kernelPackages = pkgs.linuxPackages;
 
   # ===== 驱动 =====
@@ -103,9 +102,9 @@
     #   check: 对照 b43-ht 的 DEVELOPMENT.md / NOTES.md，并经有线管理链路
     #          测 BA stop/start、重连、控制器重启、休眠恢复和持续双向流量
     #   then:  drain/epoch 完善且长测稳定后删 TODO；出现回归则禁用 htphy_napi
-    #   last:  2026-12, 锁定 1377b58 = 上游 head：NOTES.md 把 BA drain/session
-    #          epochs 列为开放项，TODO 保留。soak 和 BA stop/start 未在实机重测
-    #          （待验证）
+    #   last:  2027-01, 锁定 f694f62（只修 6.18.71 的编译，驱动行为没变）：BA
+    #          drain/session epochs 仍是开放项，TODO 保留。实机启动、联网和 2.4GHz
+    #          短时双向传输正常；soak 和 BA stop/start 未重测（待验证）
     extraOptions = [ "htphy_napi=1" ];
   };
 
@@ -131,10 +130,8 @@
   # TODO revisit: 升级 nixpkgs/内核后
   #   check: nix build .#nixosConfigurations.macmini.config.system.build.toplevel
   #   then:  broadcom-sta 编译失败就删掉 wl 启动项（b43-ht 已是日常驱动）
-  #   last:  2026-12, nixpkgs 23bf328：broadcom-sta（6.30.223.271-63）走 kbuild
-  #          的 modules_install（installFlags + installTargets），会签名并生成
-  #          wl.ko.cer；rpmfusion 补丁到 kernel_7.2，内核 6.18.68。macmini 的
-  #          x86_64 系统构建未实跑（待验证）
+  #   last:  2027-01, nixpkgs 0a961f2：broadcom-sta 6.30.223.271-63 / 6.18.71
+  #          随完整系统构建成功，wl 启动项没有实机启动过（待验证）
   nixpkgs.config.allowInsecurePredicate = pkg: lib.getName pkg == "broadcom-sta";
 
   # ===== 文件系统 =====
