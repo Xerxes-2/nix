@@ -28,7 +28,7 @@ Home Manager，共用 `modules/home/cli.nix` 那套 CLI 工具。
 ├── hosts/oci/
 │   ├── configuration.nix   # NixOS 入口，imports 下面的模块
 │   ├── boot.nix filesystems.nix network.nix users.nix packages.nix
-│   ├── services/           # wakapi / sillytavern / vaultwarden / ntfy / restic / cloudflared / chive / lazycreep / battlesnake / overtick / overtick-blackbox / oracle-cloud-agent / misc
+│   ├── services/           # wakapi / sillytavern / vaultwarden / ntfy / restic / cloudflared / chive / lazycreep / battlesnake / overtick / overtick-blackbox / oracle-cloud-agent / vnstat / misc
 │   ├── home.nix            # ubuntu 用户的 Home Manager（含 dufs、Rex）
 │   ├── sillytavern.yaml    # SillyTavern 配置（无机密，进 git）
 │   └── chive.toml          # chive 虚拟仓配置（无机密，进 git）
@@ -454,6 +454,19 @@ sudo systemctl start 'notify-failure@sshd.service.service'
 
 **两个覆盖不到的盲区**：ntfy 自己挂了、整台机器失联——这两种情况没人能发出告警。
 要补需要外部的 dead-man's switch（healthchecks.io 之类，或另一台机器上的 gatus）。
+
+## 看服务器流量（vnstat）
+
+`hosts/oci/services/vnstat.nix`，2027-01 启用，更早的历史没有：
+
+```bash
+vnstat -i enp0s6 -d   # 按日，保留 62 天
+vnstat -i enp0s6 -m   # 按月，保留 25 个月
+vnstat -i enp0s6 -l   # 实时速率
+```
+
+`enp0s6` 是公网网卡，`tailscale0` 单独记账；tailscale 的流量本来就从 `enp0s6` 出去，
+两个数别相加。日 / 月按本机时区（墨尔本）切分。统计的是整机总量，分不出是哪个服务。
 
 ## 虚拟仓（chive paper）
 

@@ -22,6 +22,7 @@
     ./services/overtick-blackbox.nix
     ./services/overtick.nix
     ./services/oracle-cloud-agent.nix
+    ./services/vnstat.nix
     ./services/misc.nix
   ];
 }
