@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791520613,
-        "narHash": "sha256-F7OZoQRF3OtOVETZM2JS7SDAL8/1uT9kwBcZazhrgpE=",
+        "lastModified": 1798807410,
+        "narHash": "sha256-kfzDmVSy5FXxiisI9XXROrYtH79/qj1wQx6pMZ+5nfo=",
         "owner": "Xerxes-2",
         "repo": "b43-ht",
-        "rev": "1377b58584fd80ebd68c34a4cc27a09d22a9c4af",
+        "rev": "f694f624e9a92b3a906272d95f01a2c4722bfb07",
         "type": "github"
       },
       "original": {
