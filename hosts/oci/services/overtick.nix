@@ -30,7 +30,8 @@
       # highway keeper lair 进地图——0.2.16 起对已有旧世界也会补上 lairs）。
       season12 = true;
       director = true;
-      tick-ms = 1000;
+      # 500ms = 2 tick/s（官方 1000ms）；实测引擎 ~20ms/tick，一半预算仍绰绰有余
+      tick-ms = 500;
       # 每个玩家每 tick 的 Game.cpu.limit（官方是 20，私服给到 100 方便写 bot）
       cpu-limit = 100;
       # 0.2.29 起 --start-at 只对**新世界**生效并记在数据库里（重启换/删参数都不改）。

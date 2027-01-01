@@ -626,7 +626,7 @@ sudo overtick admin --db /var/lib/overtick/world.redb revoke PLAYER_NAME PREFIX
 | `sectors` | `"4x4"` | 16 个 sector 网格（每个 10x10 房间，跨区之间加连接带 → `4*10+1` = 41x41 = 1681 房间、16 个 center）。不写 `sectors` 而写 `--sector` 是单个 sector 100 房间。**地图 flag 只对新世界生效**：改这里（或 `seed`）必须先停服删掉旧 `world.redb`，否则沿用旧世界 |
 | `director` | `true` | 开 NPC 入侵事件 |
 | `season12` | `true` | 赛季 12 规则（0.2.16 起对已有世界也补 highway keeper lair） |
-| `tick-ms` | `1000` | 1 tick/s，和官方一致 |
+| `tick-ms` | `500` | 2 tick/s（官方 1000ms；实测引擎 ~20ms/tick，一半预算仍很富余） |
 | `wasm-only` | 不设 | 未开：raw `.wasm` 和 JS bot 都能上传，console 与 Memory 编辑可用（0.2.11 起 JS bot 各自独立进程，有 CPU/内存上限）。开了就只跑 raw `.wasm`，拒 JS 上传和 console 命令 |
 | `cpu-limit` | `100` | 每个玩家每 tick 的 `Game.cpu.limit`（官方 20，私服放宽到 100） |
 | `start-at` | （已删） | 0.2.29 起只对**新世界**生效并存入数据库，重启改参数不再影响已有世界；新世界开局用 `admin new-world --start-at ...`，已有世界用 `admin pause` |
